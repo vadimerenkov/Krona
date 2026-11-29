@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 data object MainPager: NavKey
 
 @Serializable
-data class EditTransaction(val id: Long): NavKey
+data class EditTransaction(val id: Long, val isRepeat: Boolean): NavKey
 
 @Serializable
 data class EditAccount(val id: Long): NavKey

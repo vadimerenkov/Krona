@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -66,7 +67,8 @@ private val bottomAxisFormatter = CartesianValueFormatter { _, x, _ ->
 fun TransactionScreen(
 	viewModel: TransactionViewModel = koinViewModel(),
 	onBackClick: () -> Unit,
-	onEditClick: (Long?) -> Unit
+	onEditClick: (Long?) -> Unit,
+	onRepeatClick: (Long?) -> Unit
 ) {
 	ObserveAsEvents(viewModel.events) { event ->
 		when (event) {
@@ -79,6 +81,7 @@ fun TransactionScreen(
 		onAction = { action ->
 			when (action) {
 				TransactionAction.OnEditClick -> onEditClick(viewModel.state.transaction?.id)
+				TransactionAction.OnRepeatClick -> onRepeatClick(viewModel.state.transaction?.id)
 				else -> Unit
 			}
 			viewModel.onAction(action)
@@ -177,6 +180,17 @@ private fun TransactionRoot(
 					text = dateFormatter.format(transaction.timestamp)
 				)
 				Row {
+					IconButton(
+						enabled = transaction.type != TransactionType.TRANSFER,
+						onClick = {
+							onAction(TransactionAction.OnRepeatClick)
+						}
+					) {
+						Icon(
+							imageVector = Icons.Default.Replay,
+							contentDescription = stringResource(R.string.repeat_transaction)
+						)
+					}
 					IconButton(
 						enabled = transaction.type != TransactionType.TRANSFER,
 						onClick = {

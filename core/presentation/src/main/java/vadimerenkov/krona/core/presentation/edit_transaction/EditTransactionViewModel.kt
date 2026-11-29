@@ -22,9 +22,11 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 internal class EditTransactionViewModel(
 	val id: Long,
+	private val isRepeat: Boolean,
 	private val transactionsRepository: TransactionsRepository,
 	private val exchangeRatesRepository: ExchangeRatesRepository,
 	private val settings: Settings
@@ -46,9 +48,17 @@ internal class EditTransactionViewModel(
 			val persons = transactionsRepository.getPersons().first()
 			val places = transactionsRepository.getPlaces()
 			val transaction = if (id == 0L) null else transactionsRepository.getTransactionById(id)
+			val type = when (transaction?.type) {
+				TransactionType.INCOME_EXPENSE -> {
+					if (transaction.amount > 0) InputType.INCOME else InputType.EXPENSE
+				}
+				TransactionType.TRANSFER -> InputType.TRANSFER
+				null -> InputType.EXPENSE
+			}
 			if (transaction != null) {
 				state.amountState.edit {
-					replace(0, length, transaction.amount.toString())
+					val amount = if (type == InputType.EXPENSE) -transaction.amount else transaction.amount
+					replace(0, length, amount.toString())
 				}
 				state.placeState.edit {
 					replace(0, length, transaction.place ?: "")
@@ -65,6 +75,7 @@ internal class EditTransactionViewModel(
 						amountState = TextFieldState(payee.second.toString())
 					)
 			} ?: emptyList()
+			val timestamp = if (isRepeat) ZonedDateTime.now().truncatedTo(ChronoUnit.MINUTES) else transaction?.timestamp
 			state = state.copy(
 				account = transaction?.account ?: defaultAccount,
 				allAccounts = accounts,
@@ -72,15 +83,9 @@ internal class EditTransactionViewModel(
 				allPersons = persons,
 				allPlaces = places,
 				category = transaction?.category,
-				date = transaction?.timestamp?.toLocalDate() ?: LocalDate.now(),
-				time = transaction?.timestamp?.toLocalTime() ?: LocalTime.now(),
-				type = when (transaction?.type) {
-					TransactionType.INCOME_EXPENSE -> {
-						if (transaction.amount > 0) InputType.INCOME else InputType.EXPENSE
-					}
-					TransactionType.TRANSFER -> InputType.TRANSFER
-					null -> InputType.EXPENSE
-				},
+				date = timestamp?.toLocalDate() ?: LocalDate.now(),
+				time = timestamp?.toLocalTime() ?: LocalTime.now(),
+				type = type,
 				personAmounts = personAmounts
 			)
 		}
@@ -173,7 +178,7 @@ internal class EditTransactionViewModel(
 					state.amountState.text.toString().replace(',', '.').toDouble()
 				}
 				transactionsRepository.saveTransaction(Transaction(
-					id = id,
+					id = if (isRepeat) 0 else id,
 					account = state.account!!,
 					amount = amount,
 					timestamp = state.date.atTime(state.time).atZone(ZoneId.systemDefault()),

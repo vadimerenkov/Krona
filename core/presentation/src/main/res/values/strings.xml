@@ -108,5 +108,6 @@
     <string name="salary">Salary</string>
     <string name="cashback">Cashback</string>
     <string name="refunds">Refunds</string>
+    <string name="repeat_transaction">Repeat transaction</string>
 
 </resources>

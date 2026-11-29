@@ -39,7 +39,7 @@ val corePresentationModule = module {
 	}
 
 	viewModel<EditTransactionViewModel> { params ->
-		EditTransactionViewModel(params[0], get(), get(), get())
+		EditTransactionViewModel(params[0], params[1], get(), get(), get())
 	}
 
 	viewModel<EditCategoryViewModel> { params ->

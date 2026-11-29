@@ -43,7 +43,7 @@ fun MainNavigationRoot() {
 						backstack.add(EditAccount(id))
 					},
 					onEditTransactionClick = { id ->
-						backstack.add(EditTransaction(id))
+						backstack.add(EditTransaction(id, false))
 					},
 					startOnboarding = {
 						backstack.clear()
@@ -85,7 +85,7 @@ fun MainNavigationRoot() {
 			entry<EditTransaction> {
 				EditTransactionScreen(
 					viewModel = koinViewModel<EditTransactionViewModel> {
-						parametersOf(it.id)
+						parametersOf(it.id, it.isRepeat)
 					},
 					onBackClick = {
 						backstack.removeLastOrNull()
@@ -135,7 +135,10 @@ fun MainNavigationRoot() {
 						backstack.removeLastOrNull()
 					},
 					onEditClick = { id ->
-						backstack.add(EditTransaction(id ?: 0))
+						backstack.add(EditTransaction(id ?: 0, false))
+					},
+					onRepeatClick = { id ->
+						backstack.add(EditTransaction(id ?: 0, true))
 					}
 				)
 			}
