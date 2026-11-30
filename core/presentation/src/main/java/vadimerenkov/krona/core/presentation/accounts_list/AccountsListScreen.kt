@@ -26,13 +26,15 @@ import java.text.NumberFormat
 @Composable
 fun AccountsListScreen(
 	viewModel: AccountsListViewModel = koinViewModel(),
-	onAccountClick: (Long) -> Unit
+	onAccountClick: (Long) -> Unit,
+	onTotalBalanceClick: () -> Unit
 ) {
 	AccountsListScreenRoot(
 		state = viewModel.state,
 		onAction = { action ->
 			when (action) {
 				is AccountsListAction.OnAccountClick -> onAccountClick(action.id)
+				AccountsListAction.OnTotalBalanceClick -> onTotalBalanceClick()
 				else -> Unit
 			}
 			viewModel.onAction(action)
@@ -56,7 +58,12 @@ private fun AccountsListScreenRoot(
 		formatter.minimumFractionDigits = 2
 		Text(
 			text = "${formatter.format(state.totalBalance)} ${state.defaultCurrency.symbol}",
-			fontSize = 36.sp
+			fontSize = 36.sp,
+			modifier = Modifier
+				.clickable {
+					onAction(AccountsListAction.OnTotalBalanceClick)
+				}
+				.padding(16.dp)
 		)
 		LazyColumn(
 			horizontalAlignment = Alignment.CenterHorizontally,

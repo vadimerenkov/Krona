@@ -45,7 +45,8 @@ fun MainPager(
 	onDebtsClick: () -> Unit,
 	onImportClick: () -> Unit,
 	onSettingsClick: () -> Unit,
-	onPieChartClick: () -> Unit
+	onPieChartClick: () -> Unit,
+	onTotalBalanceClick: () -> Unit
 ) {
 	ObserveAsEvents(viewModel.events) { event ->
 		when (event) {
@@ -64,6 +65,7 @@ fun MainPager(
 				MainAction.OnImportClick -> onImportClick()
 				MainAction.OnSettingsClick -> onSettingsClick()
 				MainAction.OnPieChartClick -> onPieChartClick()
+				MainAction.OnTotalBalanceClick -> onTotalBalanceClick()
 				is MainAction.OnAccountClick -> onAccountClick(action.id)
 				is MainAction.OnTransactionClick -> onTransactionClick(action.id)
 				else -> Unit
@@ -227,6 +229,9 @@ private fun MainPagerRoot(
 					AccountsListScreen(
 						onAccountClick = {
 							onAction(MainAction.OnAccountClick(it))
+						},
+						onTotalBalanceClick = {
+							onAction(MainAction.OnTotalBalanceClick)
 						}
 					)
 				}

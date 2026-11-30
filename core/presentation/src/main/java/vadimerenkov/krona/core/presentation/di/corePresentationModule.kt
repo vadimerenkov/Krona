@@ -17,6 +17,7 @@ import vadimerenkov.krona.core.presentation.other_screen.OtherViewModel
 import vadimerenkov.krona.core.presentation.piechart.PieChartViewModel
 import vadimerenkov.krona.core.presentation.settings.SettingsViewModel
 import vadimerenkov.krona.core.presentation.statistics.StatisticsViewModel
+import vadimerenkov.krona.core.presentation.total_balance.TotalBalanceViewModel
 import vadimerenkov.krona.core.presentation.transaction.TransactionViewModel
 import vadimerenkov.krona.core.presentation.transactions_list.TransactionsListViewModel
 
@@ -33,6 +34,7 @@ val corePresentationModule = module {
 	viewModelOf(::SettingsViewModel)
 	viewModelOf(::StatisticsViewModel)
 	viewModelOf(::PieChartViewModel)
+	viewModelOf(::TotalBalanceViewModel)
 
 	viewModel<EditAccountViewModel> { params ->
 		EditAccountViewModel(params[0], get())

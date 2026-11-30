@@ -23,6 +23,7 @@ import vadimerenkov.krona.core.presentation.main.MainPager
 import vadimerenkov.krona.core.presentation.onboarding.OnboardingScreen
 import vadimerenkov.krona.core.presentation.piechart.PieChartScreen
 import vadimerenkov.krona.core.presentation.settings.SettingsScreen
+import vadimerenkov.krona.core.presentation.total_balance.TotalBalanceScreen
 import vadimerenkov.krona.core.presentation.transaction.TransactionScreen
 import vadimerenkov.krona.core.presentation.transaction.TransactionViewModel
 
@@ -50,10 +51,10 @@ fun MainNavigationRoot() {
 						backstack.add(Onboarding)
 					},
 					onAccountClick = {
-						backstack.add(Account(it))
+						backstack.add(AccountScreen(it))
 					},
 					onTransactionClick = {
-						backstack.add(Transaction(it))
+						backstack.add(TransactionScreen(it))
 					},
 					onCategoriesClick = {
 						backstack.add(Categories)
@@ -69,6 +70,9 @@ fun MainNavigationRoot() {
 					},
 					onPieChartClick = {
 						backstack.add(PieChart)
+					},
+					onTotalBalanceClick = {
+						backstack.add(TotalBalance)
 					}
 				)
 			}
@@ -110,10 +114,10 @@ fun MainNavigationRoot() {
 					}
 				)
 			}
-			entry<Account> {
+			entry<AccountScreen> {
 				AccountScreen(
 					onTransactionClick = { id ->
-						backstack.add(Transaction(id))
+						backstack.add(TransactionScreen(id))
 					},
 					onBackClick = {
 						backstack.removeLastOrNull()
@@ -126,7 +130,7 @@ fun MainNavigationRoot() {
 					}
 				)
 			}
-			entry<Transaction> {
+			entry<TransactionScreen> {
 				TransactionScreen(
 					viewModel = koinViewModel<TransactionViewModel> {
 						parametersOf(it.id)
@@ -167,6 +171,9 @@ fun MainNavigationRoot() {
 			}
 			entry<PieChart> {
 				PieChartScreen()
+			}
+			entry<TotalBalance> {
+				TotalBalanceScreen()
 			}
 		}
 	)

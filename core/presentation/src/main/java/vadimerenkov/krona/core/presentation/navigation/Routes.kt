@@ -19,10 +19,10 @@ data class EditCategory(val id: Long): NavKey
 data object Onboarding: NavKey
 
 @Serializable
-data class Account(val id: Long): NavKey
+data class AccountScreen(val id: Long): NavKey
 
 @Serializable
-data class Transaction(val id: Long): NavKey
+data class TransactionScreen(val id: Long): NavKey
 
 @Serializable
 data object Categories: NavKey
@@ -38,3 +38,6 @@ data object Settings: NavKey
 
 @Serializable
 data object PieChart: NavKey
+
+@Serializable
+data object TotalBalance: NavKey

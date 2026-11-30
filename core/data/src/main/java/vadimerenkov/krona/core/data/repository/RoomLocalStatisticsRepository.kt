@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import vadimerenkov.krona.core.data.dao.AccountsDao
-import vadimerenkov.krona.core.data.dao.CategoriesDao
 import vadimerenkov.krona.core.data.dao.PersonDao
 import vadimerenkov.krona.core.data.dao.TransactionsDao
 import vadimerenkov.krona.core.data.entities.TransactionData
@@ -13,6 +12,7 @@ import vadimerenkov.krona.core.data.mappers.toAccount
 import vadimerenkov.krona.core.data.mappers.toAccountWithAmount
 import vadimerenkov.krona.core.data.mappers.toPerson
 import vadimerenkov.krona.core.data.mappers.toTransaction
+import vadimerenkov.krona.core.domain.Account
 import vadimerenkov.krona.core.domain.Category
 import vadimerenkov.krona.core.domain.ExchangeRatesRepository
 import vadimerenkov.krona.core.domain.StatisticsRepository
@@ -31,7 +31,6 @@ class RoomLocalStatisticsRepository(
 	private val transactionsDao: TransactionsDao,
 	private val accountsDao: AccountsDao,
 	private val personDao: PersonDao,
-	private val categoriesDao: CategoriesDao,
 	private val exchangeRatesRepository: ExchangeRatesRepository,
 	private val transactionsRepository: TransactionsRepository,
 	private val settings: Settings
@@ -202,6 +201,26 @@ class RoomLocalStatisticsRepository(
 						data.toTransaction(account, category, persons)
 					}
 			}
+	}
+
+	override suspend fun getTotalBalanceStats(): Map<Account, Double> {
+		val accounts = transactionsRepository.getAccounts().first()
+		val defaultCurrency = settings.state.value.defaultCurrency
+		return accounts.associateWith { account ->
+			val amountInDefaultCurrency = exchangeRatesRepository.getAmountInCurrency(account.amount,account.currency,defaultCurrency) ?: 0.0
+			amountInDefaultCurrency
+		}.filterValues { it > 0 }
+			.filterKeys { !it.isArchived }
+	}
+
+	override suspend fun getTotalBalanceCurrencyStats(): Map<Currency, Double> {
+		val accounts = transactionsRepository.getAccounts().first().filter { !it.isArchived }
+		val defaultCurrency = settings.state.value.defaultCurrency
+		val grouped = accounts.groupBy { it.currency }
+		return grouped.mapValues { (currency, list) ->
+			val amount = list.sumOf { it.amount }
+			exchangeRatesRepository.getAmountInCurrency(amount, currency, defaultCurrency) ?: 0.0
+		}.filterValues { it > 0.0 }
 	}
 
 	private suspend fun Category.getTransactionsForChildCategories(start: Long, end: Long): List<TransactionData> {
