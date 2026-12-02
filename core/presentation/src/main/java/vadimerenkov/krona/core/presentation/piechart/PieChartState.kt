@@ -8,6 +8,7 @@ import java.time.ZonedDateTime
 
 data class PieChartState(
 	val statsForMonth: Map<Category?, Double> = mapOf(null to 0.0),
+	val totalAmountStat: Double = 0.0,
 	val categoriesBackStack: List<Long?> = emptyList(),
 	val isLoading: Boolean = true,
 	val transactions: List<Transaction> = emptyList(),

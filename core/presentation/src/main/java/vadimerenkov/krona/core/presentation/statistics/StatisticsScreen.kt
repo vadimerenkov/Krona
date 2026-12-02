@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -28,6 +29,7 @@ import com.patrykandpatrick.vico.compose.pie.rememberPieChart
 import org.koin.compose.viewmodel.koinViewModel
 import vadimerenkov.krona.core.presentation.R
 import vadimerenkov.krona.core.presentation.util.palette
+import java.text.NumberFormat
 
 @Composable
 fun StatisticsScreen(
@@ -60,7 +62,9 @@ private fun StatisticsRoot(
 		}
 	}
 
-	Column() {
+	Column(
+		horizontalAlignment = Alignment.CenterHorizontally
+	) {
 		if (state.statsForMonth.isEmpty()) {
 			Text(
 				text = stringResource(R.string.no_statistics),
@@ -70,6 +74,12 @@ private fun StatisticsRoot(
 					.wrapContentSize()
 			)
 		} else {
+			val formatter = remember { NumberFormat.getInstance() }
+			formatter.minimumFractionDigits = 2
+			formatter.maximumFractionDigits = 2
+			Text(
+				text = formatter.format(state.totalAmount)
+			)
 			PieChartHost(
 				chart = rememberPieChart(
 					sliceProvider = PieChart.SliceProvider.series(

@@ -5,11 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -77,9 +79,14 @@ private fun PieChartRoot(
 	numberFormat.maximumFractionDigits = 2
 
 	LaunchedEffect(state.statsForMonth) {
+		println("Relaunching effect")
 		modelProducer.runTransaction {
 			pieModel {
-				series(state.statsForMonth.values)
+				if (state.statsForMonth.values.isEmpty()) {
+					series(0.0)
+				} else {
+					series(state.statsForMonth.values)
+				}
 			}
 		}
 	}
@@ -97,6 +104,7 @@ private fun PieChartRoot(
 			)
 		} else {
 			Column(
+				horizontalAlignment = Alignment.CenterHorizontally,
 				verticalArrangement = Arrangement.spacedBy(16.dp),
 				modifier = Modifier
 					.padding(innerPadding)
@@ -160,32 +168,44 @@ private fun PieChartRoot(
 						)
 					}
 				}
-				PieChartHost(
-					chart = rememberPieChart(
-						sliceProvider = PieChart.SliceProvider.series(
-							state.statsForMonth.keys.map { category ->
-								val color = Color(category?.color ?: palette[0].toArgb())
-								PieChart.Slice(
-									fill = Fill(color),
-									label = PieChart.SliceLabel.Outside(
-										textComponent = TextComponent(
-											textStyle = TextStyle(MaterialTheme.colorScheme.onBackground)
-										),
-										lineColor = MaterialTheme.colorScheme.onBackground
+				Text(
+					text = numberFormat.format(state.totalAmountStat)
+				)
+				if (state.statsForMonth.keys.isNotEmpty()) {
+					PieChartHost(
+						chart = rememberPieChart(
+							sliceProvider = PieChart.SliceProvider.series(
+								state.statsForMonth.keys.map { category ->
+									val color = Color(category?.color ?: palette[0].toArgb())
+									PieChart.Slice(
+										fill = Fill(color),
+										label = PieChart.SliceLabel.Outside(
+											textComponent = TextComponent(
+												textStyle = TextStyle(MaterialTheme.colorScheme.onBackground)
+											),
+											lineColor = MaterialTheme.colorScheme.onBackground
+										)
 									)
-								)
+								}
+							),
+							innerSize = PieSize.Inner.fixed(64.dp),
+							spacing = 4.dp,
+							valueFormatter = PieValueFormatter { _, value, _ ->
+								state.statsForMonth.filterValues { it.toFloat() == value }.keys.firstOrNull()?.name
+									?: noCategory
 							}
 						),
-						innerSize = PieSize.Inner.fixed(64.dp),
-						spacing = 4.dp,
-						valueFormatter = PieValueFormatter { _, value, _ ->
-							state.statsForMonth.filterValues { it.toFloat() == value }.keys.firstOrNull()?.name
-								?: noCategory
+						modelProducer = modelProducer,
+						chartAreaHeight = 128.dp,
+						placeholder = {
+							Box(
+								modifier = Modifier
+									.background(MaterialTheme.colorScheme.primaryContainer)
+									.size(128.dp)
+							)
 						}
-					),
-					modelProducer = modelProducer,
-					chartAreaHeight = 128.dp,
-				)
+					)
+				}
 				LazyColumn {
 					val items = state.statsForMonth.keys.toList()
 					items(

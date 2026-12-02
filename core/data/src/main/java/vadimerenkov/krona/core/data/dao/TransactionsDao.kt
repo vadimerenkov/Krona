@@ -45,4 +45,10 @@ interface TransactionsDao {
 
 	@Query("SELECT * FROM transactiondata WHERE timestamp > :startDate AND timestamp < :endDate")
 	fun getAllTransactionsForDate(startDate: Long, endDate: Long): Flow<List<TransactionData>>
+
+	@Query("SELECT SUM(amount) FROM transactiondata WHERE timestamp > :startDate AND timestamp < :endDate AND amount > 0")
+	suspend fun getTotalAmountForIncomes(startDate: Long, endDate: Long): Double
+
+	@Query("SELECT SUM(amount) FROM transactiondata WHERE timestamp > :startDate AND timestamp < :endDate AND amount < 0")
+	suspend fun getTotalAmountForExpenses(startDate: Long, endDate: Long): Double
 }

@@ -32,8 +32,8 @@ class StatisticsViewModel(
 		statisticsRepository.getMonthStatsForAllCategories()
 			.onEach { _ ->
 				val stats = statisticsRepository.getMonthStatsForCategory(start, end, null)
-				state = state.copy(statsForMonth = stats.mapTransactionsToAmount())
-				println(stats)
+				val totalAmount = statisticsRepository.getTotalMonthSpending(start, end, false)
+				state = state.copy(statsForMonth = stats.mapTransactionsToAmount(), totalAmount = totalAmount)
 			}.launchIn(viewModelScope)
 	}
 

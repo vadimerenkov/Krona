@@ -12,4 +12,5 @@ interface StatisticsRepository {
 	suspend fun getIncomeMonthStatsForCategory(monthStart: ZonedDateTime, monthEnd: ZonedDateTime, parentCategoryId: Long?): Map<Category?, List<Transaction>>
 	suspend fun getTotalBalanceStats(): Map<Account, Double>
 	suspend fun getTotalBalanceCurrencyStats(): Map<Currency, Double>
+	suspend fun getTotalMonthSpending(monthStart: ZonedDateTime, monthEnd: ZonedDateTime, isIncome: Boolean): Double
 }

@@ -23,9 +23,9 @@ class PieChartViewModel(
 
 	init {
 		viewModelScope.launch {
-			val stats = statisticsRepository
-				.getMonthStatsForCategory(state.start, state.end, null)
-			state = state.copy(statsForMonth = stats.mapTransactionsToAmount(), isLoading = false, transactions = stats.values.flatten())
+			val stats = statisticsRepository.getMonthStatsForCategory(state.start, state.end, null)
+			val totalAmount = statisticsRepository.getTotalMonthSpending(state.start, state.end, isIncome = state.type == StatType.INCOME)
+			state = state.copy(statsForMonth = stats.mapTransactionsToAmount(), totalAmountStat = totalAmount, isLoading = false, transactions = stats.values.flatten())
 		}
 	}
 
@@ -62,7 +62,8 @@ class PieChartViewModel(
 						StatType.EXPENSE -> statisticsRepository.getMonthStatsForCategory(state.start, state.end, null)
 						StatType.INCOME -> statisticsRepository.getIncomeMonthStatsForCategory(state.start, state.end, null)
 					}
-					state = state.copy(statsForMonth = stats.mapTransactionsToAmount(), type = action.type, transactions = stats.values.flatten())
+					val totalAmount = statisticsRepository.getTotalMonthSpending(state.start, state.end, action.type == StatType.INCOME)
+					state = state.copy(statsForMonth = stats.mapTransactionsToAmount(), totalAmountStat = totalAmount, type = action.type, transactions = stats.values.flatten())
 				}
 			}
 
@@ -73,7 +74,8 @@ class PieChartViewModel(
 						StatType.EXPENSE -> statisticsRepository.getMonthStatsForCategory(state.start, state.end, null)
 						StatType.INCOME -> statisticsRepository.getIncomeMonthStatsForCategory(state.start, state.end, null)
 					}
-					state = state.copy(statsForMonth = stats.mapTransactionsToAmount(), transactions = stats.values.flatten())
+					val totalAmount = statisticsRepository.getTotalMonthSpending(state.start, state.end, state.type == StatType.INCOME)
+					state = state.copy(statsForMonth = stats.mapTransactionsToAmount(), totalAmountStat = totalAmount, transactions = stats.values.flatten())
 				}
 			}
 		}

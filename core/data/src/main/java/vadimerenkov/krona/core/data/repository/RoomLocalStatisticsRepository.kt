@@ -223,6 +223,21 @@ class RoomLocalStatisticsRepository(
 		}.filterValues { it > 0.0 }
 	}
 
+	override suspend fun getTotalMonthSpending(
+		monthStart: ZonedDateTime,
+		monthEnd: ZonedDateTime,
+		isIncome: Boolean
+	): Double {
+		val start = monthStart.toEpochSecond()
+		val end = monthEnd.toEpochSecond()
+		val amount = if (isIncome) {
+			transactionsDao.getTotalAmountForIncomes(start, end)
+		} else {
+			transactionsDao.getTotalAmountForExpenses(start, end)
+		}
+		return amount.absoluteValue
+	}
+
 	private suspend fun Category.getTransactionsForChildCategories(start: Long, end: Long): List<TransactionData> {
 		val list = mutableListOf<TransactionData>()
 		val parentCategoryTransactions = transactionsDao.getTransactionsForDateForCategory(start, end, id)
