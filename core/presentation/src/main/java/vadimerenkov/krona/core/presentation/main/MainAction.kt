@@ -12,4 +12,5 @@ sealed interface MainAction {
 	data object OnSettingsClick: MainAction
 	data object OnPieChartClick: MainAction
 	data object OnTotalBalanceClick: MainAction
+	data object OnSubscriptionsClick: MainAction
 }

@@ -41,3 +41,6 @@ data object PieChart: NavKey
 
 @Serializable
 data object TotalBalance: NavKey
+
+@Serializable
+data object Subscriptions: NavKey

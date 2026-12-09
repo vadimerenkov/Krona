@@ -70,4 +70,8 @@ val coreDataModule = module {
 	single {
 		get<KronaDatabase>().placesDao
 	}
+
+	single {
+		get<KronaDatabase>().subscriptionDao
+	}
 }

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import vadimerenkov.krona.core.presentation.R
 import vadimerenkov.krona.core.presentation.categories_list.CategoriesList
+import vadimerenkov.krona.core.presentation.components.ListOfAccountsBox
 import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,55 +81,15 @@ internal fun IncomeExpenseScreen(
 				fontSize = 18.sp
 			)
 			var expanded by remember { mutableStateOf(false) }
-			ExposedDropdownMenuBox(
+			ListOfAccountsBox(
 				expanded = expanded,
-				onExpandedChange = { expanded = it }
-			) {
-				TextField(
-					value = if (state.account != null) {
-						"${state.account.name} (${formatter.format(state.account.amount)} ${state.account.currency.symbol})"
-					} else "",
-					onValueChange = {},
-					readOnly = true,
-					trailingIcon = {
-						Icon(
-							imageVector = Icons.Default.ArrowDropDown,
-							contentDescription = null
-						)
-					},
-					modifier = Modifier
-						.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-				)
-				ExposedDropdownMenu(
-					expanded = expanded,
-					onDismissRequest = { expanded = false }
-				) {
-					state.allAccounts.forEach { account ->
-						DropdownMenuItem(
-							text = {
-								Row(
-									verticalAlignment = Alignment.CenterVertically,
-									horizontalArrangement = Arrangement.spacedBy(16.dp)
-								) {
-
-									Text(
-										text = account.name
-									)
-									Text(
-										text = "${formatter.format(account.amount)} ${account.currency.symbol}",
-										fontWeight = FontWeight.Bold,
-										color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
-									)
-								}
-							},
-							onClick = {
-								onAction(EditTransactionAction.ChangeAccount(account))
-								expanded = false
-							}
-						)
-					}
+				onExpandedChange = { expanded = it },
+				chosenAccount = state.account,
+				accounts = state.allAccounts,
+				onAccountClick = { account ->
+					onAction(EditTransactionAction.ChangeAccount(account))
 				}
-			}
+			)
 		}
 
 		var categoryDialogOpen by remember { mutableStateOf(false) }

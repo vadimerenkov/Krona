@@ -6,11 +6,13 @@ import vadimerenkov.krona.core.data.entities.AccountWithAmount
 import vadimerenkov.krona.core.data.entities.CategoryData
 import vadimerenkov.krona.core.data.entities.PersonData
 import vadimerenkov.krona.core.data.entities.PlaceData
+import vadimerenkov.krona.core.data.entities.SubscriptionData
 import vadimerenkov.krona.core.data.entities.TransactionData
 import vadimerenkov.krona.core.domain.Account
 import vadimerenkov.krona.core.domain.Category
 import vadimerenkov.krona.core.domain.Person
 import vadimerenkov.krona.core.domain.Place
+import vadimerenkov.krona.core.domain.Subscription
 import vadimerenkov.krona.core.domain.Transaction
 import java.time.Instant
 import java.time.ZoneId
@@ -132,5 +134,27 @@ fun PlaceData.toPlace(): Place {
 	return Place(
 		name = name,
 		lastUpdated = Instant.ofEpochSecond(lastUpdated).atZone(ZoneId.systemDefault()),
+	)
+}
+
+fun Subscription.toData(): SubscriptionData {
+	return SubscriptionData(
+		id = id,
+		name = name,
+		period = period,
+		times = times,
+		amount = amount,
+		accountId = account.id
+	)
+}
+
+fun SubscriptionData.toSubscription(account: Account): Subscription {
+	return Subscription(
+		id = id,
+		name = name,
+		period = period,
+		times = times,
+		amount = amount,
+		account = account
 	)
 }

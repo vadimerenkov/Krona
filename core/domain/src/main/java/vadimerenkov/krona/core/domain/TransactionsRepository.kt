@@ -34,4 +34,7 @@ interface TransactionsRepository {
 	suspend fun deleteAccount(id: Long)
 	suspend fun savePlace(place: Place)
 	suspend fun getPlaces(): List<Place>
+	suspend fun saveSubscription(subscription: Subscription)
+	fun getAllSubscriptions(): Flow<List<Subscription>>
+	suspend fun getSubscriptionById(id: Long): Subscription?
 }

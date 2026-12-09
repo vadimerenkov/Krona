@@ -109,5 +109,8 @@
     <string name="cashback">Cashback</string>
     <string name="refunds">Refunds</string>
     <string name="repeat_transaction">Repeat transaction</string>
+    <string name="new_subscription">New subscription</string>
+    <string name="subscription_name">Subscription name</string>
+    <string name="subscription_amount">Subscription amount</string>
 
 </resources>

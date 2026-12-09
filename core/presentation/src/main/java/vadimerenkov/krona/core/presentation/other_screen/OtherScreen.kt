@@ -45,7 +45,8 @@ fun OtherScreen(
 	onCategoriesClick: () -> Unit,
 	onDebtsClick: () -> Unit,
 	onImportClick: () -> Unit,
-	onSettingsClick: () -> Unit
+	onSettingsClick: () -> Unit,
+	onSubscriptionsClick: () -> Unit
 ) {
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -60,6 +61,10 @@ fun OtherScreen(
 		OtherMenuButton(
 			text = stringResource(R.string.debts),
 			onClick = onDebtsClick
+		)
+		OtherMenuButton(
+			text = stringResource(R.string.subscriptions),
+			onClick = onSubscriptionsClick
 		)
 		OtherMenuButton(
 			text = stringResource(R.string.import_csv),

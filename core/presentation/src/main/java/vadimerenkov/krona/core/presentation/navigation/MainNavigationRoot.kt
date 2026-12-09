@@ -73,6 +73,9 @@ fun MainNavigationRoot() {
 					},
 					onTotalBalanceClick = {
 						backstack.add(TotalBalance)
+					},
+					onSubscriptionsClick = {
+						backstack.add(Subscriptions)
 					}
 				)
 			}
@@ -174,6 +177,9 @@ fun MainNavigationRoot() {
 			}
 			entry<TotalBalance> {
 				TotalBalanceScreen()
+			}
+			entry<Subscriptions> {
+
 			}
 		}
 	)

@@ -13,6 +13,7 @@ import vadimerenkov.krona.core.data.dao.AccountsDao
 import vadimerenkov.krona.core.data.dao.CategoriesDao
 import vadimerenkov.krona.core.data.dao.PersonDao
 import vadimerenkov.krona.core.data.dao.PlacesDao
+import vadimerenkov.krona.core.data.dao.SubscriptionDao
 import vadimerenkov.krona.core.data.dao.TransactionsDao
 import vadimerenkov.krona.core.data.entities.CategoryData
 import vadimerenkov.krona.core.data.mappers.toAccount
@@ -21,11 +22,13 @@ import vadimerenkov.krona.core.data.mappers.toCategory
 import vadimerenkov.krona.core.data.mappers.toData
 import vadimerenkov.krona.core.data.mappers.toPerson
 import vadimerenkov.krona.core.data.mappers.toPlace
+import vadimerenkov.krona.core.data.mappers.toSubscription
 import vadimerenkov.krona.core.data.mappers.toTransaction
 import vadimerenkov.krona.core.domain.Account
 import vadimerenkov.krona.core.domain.Category
 import vadimerenkov.krona.core.domain.Person
 import vadimerenkov.krona.core.domain.Place
+import vadimerenkov.krona.core.domain.Subscription
 import vadimerenkov.krona.core.domain.Transaction
 import vadimerenkov.krona.core.domain.TransactionListItem
 import vadimerenkov.krona.core.domain.TransactionsRepository
@@ -35,7 +38,8 @@ class RoomLocalTransactionsRepository(
 	private val transactionsDao: TransactionsDao,
 	private val categoriesDao: CategoriesDao,
 	private val personDao: PersonDao,
-	private val placesDao: PlacesDao
+	private val placesDao: PlacesDao,
+	private val subscriptionDao: SubscriptionDao
 ): TransactionsRepository {
 
 	override suspend fun saveAccount(account: Account) {
@@ -217,6 +221,19 @@ class RoomLocalTransactionsRepository(
 
 	override suspend fun getPlaces(): List<Place> {
 		return placesDao.getPlaces().map { it.toPlace() }
+	}
+
+	override suspend fun saveSubscription(subscription: Subscription) {
+		subscriptionDao.saveSubscription(subscription.toData())
+	}
+
+	override fun getAllSubscriptions(): Flow<List<Subscription>> {
+		return subscriptionDao.getAllSubscriptions().map { list ->
+			list.map { data ->
+				val account = getAccountById(data.accountId)
+				data.toSubscription(account)
+			}
+		}
 	}
 
 	private fun buildCategoryTree(categories: List<CategoryData>, parentId: Long? = null): List<Category> {
