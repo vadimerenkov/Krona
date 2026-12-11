@@ -137,16 +137,17 @@ internal class EditTransactionViewModel(
 	}
 
 	fun addPerson() {
-		val amount = if (state.amountState.text.toString().toDoubleOrNull() != null) {
-			state.amountState.text.toString().toDouble() / (state.personAmounts.size + 1)
+		val amount = if (state.amountState.text.toString().replace(',', '.').toDoubleOrNull() != null) {
+			state.amountState.text.toString().replace(',', '.').toDouble() / (state.personAmounts.size + 1)
 		} else 0.0
+		val realAmount = if (state.type == InputType.EXPENSE) -amount else amount
 		state = state.copy(personAmounts = state.personAmounts.map { personAmount ->
 			PersonAmount(
 				personState = personAmount.personState,
-				amountState = TextFieldState(initialText = formatter.format(amount))
+				amountState = TextFieldState(initialText = formatter.format(realAmount))
 			)
 		} + PersonAmount(
-			amountState = TextFieldState(initialText = formatter.format(amount))
+			amountState = TextFieldState(initialText = formatter.format(realAmount))
 		))
 	}
 
